@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+
+{% block title %}Set Budget - Expense Tracker{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Set Budget</li>
+{% endblock %}
+
+{% block content %}
+
+
+<div class="container mt-5">
+    <h2 class="mb-4">Set Monthly Budget</h2>
+
+    <div class="row">
+        <div class="col-md-8">
+
+            <div class="card p-4">
+                <form id="budgetForm" method="POST" action="">
+                    <!-- CSRF token for Django -->
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="category" class="form-label">Category</label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Food">Food & Dining</option>
+                            <option value="Transport">Transportation</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Bills">Bills</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <div class="alert alert-warning alert-placeholder mt-2" id="categoryAlert">
+                            Please select a category.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="amount" class="form-label">Budget Amount (₹)</label>
+                        <input type="number" class="form-control" id="amount" name="amount" placeholder="Enter budget amount" min="0" required>
+                        <div class="alert alert-warning alert-placeholder mt-2" id="amountAlert">
+                            Please enter a valid budget amount.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="month" class="form-label">Month</label>
+                        <input type="month" class="form-control" id="month" name="month" required>
+                        <div class="alert alert-warning alert-placeholder mt-2" id="monthAlert">
+                            Please select a month.
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i> Save Budget</button>
+                </form>
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-3">
+                <h5>Budget Tips</h5>
+                <ul class="list-group list-group-flush mt-2">
+                    <li class="list-group-item"><i class="fas fa-lightbulb me-2 text-warning"></i> Track your spending daily.</li>
+                    <li class="list-group-item"><i class="fas fa-lightbulb me-2 text-info"></i> Set realistic limits for each category.</li>
+                    <li class="list-group-item"><i class="fas fa-lightbulb me-2 text-success"></i> Review your budget monthly and adjust.</li>
+                    <li class="list-group-item"><i class="fas fa-lightbulb me-2 text-danger"></i> Avoid exceeding limits, save the extra.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('budgetForm');
+
+    form.addEventListener('submit', function(e) {
+        let valid = true;
+
+        const category = document.getElementById('category');
+        const amount = document.getElementById('amount');
+        const month = document.getElementById('month');
+
+        // Hide all alerts first
+        document.querySelectorAll('.alert-placeholder').forEach(el => el.style.display = 'none');
+
+        // Validate category
+        if (category.value === "") {
+            document.getElementById('categoryAlert').style.display = 'block';
+            valid = false;
+        }
+
+        // Validate amount
+        if (amount.value === "" || parseFloat(amount.value) < 0) {
+            document.getElementById('amountAlert').style.display = 'block';
+            valid = false;
+        }
+
+        // Validate month
+        if (month.value === "") {
+            document.getElementById('monthAlert').style.display = 'block';
+            valid = false;
+        }
+
+        if (!valid) {
+            e.preventDefault(); // Stop form submission
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+{% endblock %}

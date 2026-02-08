@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+
+
+{% block title %}Add Expense - Expense Tracker{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Add view budget</li>
+{% endblock %}
+
+{% block content %}
+
+
+<div class="container mt-5">
+    <h2 class="mb-4">Budget Overview - {{ month_name }} {{ year }}</h2>
+
+    {% if budget_data %}
+        <div class="row">
+            {% for b in budget_data %}
+                <div class="col-md-6 mb-3">
+                    <div class="card p-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong>{{ b.category }}</strong>
+                            <span>₹{{ b.spent|floatformat:2 }} / ₹{{ b.budget_amount|floatformat:2 }}</span>
+                        </div>
+                        <div class="progress mb-2" style="height: 20px;">
+                            <div class="progress-bar {% if b.over_budget %}progress-bar-over{% else %}bg-success{% endif %}" 
+                                 role="progressbar" style="width: {{ b.percent_used }}%;">
+                                {{ b.percent_used }}%
+                            </div>
+                        </div>
+                        {% if b.over_budget %}
+                            <div class="text-danger"><i class="fas fa-exclamation-circle me-1"></i> Budget Exceeded!</div>
+                        {% else %}
+                            <div class="text-success"><i class="fas fa-check-circle me-1"></i> Within Budget</div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            No budgets set for {{ month_name }} {{ year }}. <a href="{% url 'set_budget' %}">Set Budget</a>
+        </div>
+    {% endif %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+{% endblock %}

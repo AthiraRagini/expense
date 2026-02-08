@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div style="max-width:600px;margin:50px auto;padding:20px;border:1px solid #ddd;border-radius:10px;">
+    <h2>Edit Profile</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="margin-bottom:10px;">
+            <label>Phone:</label><br>
+            <input type="text" name="phone" value="{{ profile.phone }}" style="width:100%;padding:8px;">
+        </div>
+
+        <div style="margin-bottom:10px;">
+            <label>Location:</label><br>
+            <input type="text" name="location" value="{{ profile.location }}" style="width:100%;padding:8px;">
+        </div>
+
+        <div style="margin-bottom:10px;">
+            <label>Profile Image:</label><br>
+            <input type="file" name="image">
+        </div>
+
+        <button type="submit" style="padding:10px 20px;background:#4a90e2;color:white;border:none;border-radius:5px;">
+            Save Changes
+        </button>
+    </form>
+</div>
+{% endblock %}

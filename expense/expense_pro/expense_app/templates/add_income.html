@@ -1,0 +1,418 @@
+{% extends 'base.html' %}
+
+
+
+{% block title %}Add Expense - Expense Tracker{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active">Add Expense</li>
+{% endblock %}
+
+{% block content %}
+{% comment %} <div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header bg-white">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h4 class="mb-0">
+                        <i class="fas fa-minus-circle text-danger me-2"></i>
+                        Add New Expense
+                    </h4>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <!-- Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                            {% if message.tags == 'success' %}
+                                <i class="fas fa-check-circle me-2"></i>
+                            {% elif message.tags == 'error' %}
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                            {% elif message.tags == 'warning' %}
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                            {% elif message.tags == 'info' %}
+                                <i class="fas fa-info-circle me-2"></i>
+                            {% endif %}
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Budget Alert -->
+                {% if budget_alerts %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Budget Alert!</strong> You have exceeded budget in {{ budget_alerts|length }} category{{ budget_alerts|pluralize }}
+                    <ul class="mb-0 mt-2">
+                        {% for alert in budget_alerts %}
+                        <li>{{ alert.category }}: ₹{{ alert.spent }} spent (Limit: ₹{{ alert.limit }})</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="POST" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <!-- Left Column -->
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label for="amount" class="form-label fw-bold">
+                                    <i class="fas fa-rupee-sign me-2 text-danger"></i>
+                                    Amount <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    <input type="number" 
+                                           class="form-control form-control-lg" 
+                                           id="amount" 
+                                           name="amount" 
+                                           step="0.01" 
+                                           min="0.01" 
+                                           required 
+                                           placeholder="0.00"
+                                           oninput="formatCurrencyInput(this)">
+                                    <div class="invalid-feedback">
+                                        Please enter a valid amount.
+                                    </div>
+                                </div>
+                                <div class="form-text">Enter the expense amount</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="date" class="form-label fw-bold">
+                                    <i class="fas fa-calendar-alt me-2 text-primary"></i>
+                                    Date <span class="text-danger">*</span>
+                                </label>
+                                <input type="date" 
+                                       class="form-control form-control-lg" 
+                                       id="date" 
+                                       name="date" 
+                                       required
+                                       value="{{ today|date:'Y-m-d' }}">
+                                <div class="invalid-feedback">
+                                    Please select a date.
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="payment_method" class="form-label fw-bold">
+                                    <i class="fas fa-credit-card me-2 text-info"></i>
+                                    Payment Method <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select form-control-lg" id="payment_method" name="payment_method" required>
+                                    <option value="" selected disabled>Select payment method</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="debit_card">Debit Card</option>
+                                    <option value="credit_card">Credit Card</option>
+                                    <option value="upi" selected>UPI</option>
+                                    <option value="net_banking">Net Banking</option>
+                                    <option value="wallet">E-Wallet</option>
+                                    <option value="other">Other</option>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Please select a payment method.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label for="category" class="form-label fw-bold">
+                                    <i class="fas fa-tags me-2 text-warning"></i>
+                                    Category <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select form-control-lg" id="category" name="category" required>
+                                    <option value="" selected disabled>Select a category</option>
+                                    <option value="food">Food & Dining</option>
+                                    <option value="transport">Transportation</option>
+                                    <option value="shopping">Shopping</option>
+                                    <option value="entertainment">Entertainment</option>
+                                    <option value="bills">Bills & Utilities</option>
+                                    <option value="health">Health & Medical</option>
+                                    <option value="education">Education</option>
+                                    <option value="housing">Housing</option>
+                                    <option value="personal">Personal Care</option>
+                                    <option value="travel">Travel</option>
+                                    <option value="gifts">Gifts & Donations</option>
+                                    <option value="other">Other</option>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Please select a category.
+                                </div>
+                                <div class="form-text">Choose the expense category</div>
+                            </div>
+
+                            <!-- Quick Category Buttons -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-bolt me-2 text-info"></i>
+                                    Quick Categories
+                                </label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-outline-primary btn-sm category-btn" data-category="food">
+                                        <i class="fas fa-utensils me-1"></i> Food
+                                    </button>
+                                    <button type="button" class="btn btn-outline-success btn-sm category-btn" data-category="transport">
+                                        <i class="fas fa-car me-1"></i> Transport
+                                    </button>
+                                    <button type="button" class="btn btn-outline-warning btn-sm category-btn" data-category="shopping">
+                                        <i class="fas fa-shopping-bag me-1"></i> Shopping
+                                    </button>
+                                    <button type="button" class="btn btn-outline-info btn-sm category-btn" data-category="entertainment">
+                                        <i class="fas fa-film me-1"></i> Entertainment
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Quick Amount Buttons -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-money-bill-wave me-2 text-success"></i>
+                                    Quick Amounts (₹)
+                                </label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm amount-btn" data-amount="50">50</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm amount-btn" data-amount="100">100</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm amount-btn" data-amount="200">200</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm amount-btn" data-amount="500">500</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm amount-btn" data-amount="1000">1000</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label fw-bold">
+                            <i class="fas fa-sticky-note me-2 text-secondary"></i>
+                            Description
+                        </label>
+                        <textarea class="form-control" 
+                                  id="description" 
+                                  name="description" 
+                                  rows="3" 
+                                  placeholder="What did you spend on? (e.g., Groceries from supermarket, Movie tickets, etc.)"></textarea>
+                        <div class="form-text">Optional: Add details about the expense</div>
+                    </div>
+
+                    <!-- Recurring Expense Option -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="recurringToggle">
+                            <label class="form-check-label fw-bold" for="recurringToggle">
+                                <i class="fas fa-redo me-2"></i>
+                                Make this a recurring expense
+                            </label>
+                        </div>
+                        <div id="recurringFields" style="display: none;" class="mt-3 p-3 bg-light rounded">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">Frequency</label>
+                                    <select class="form-select" name="recurring_frequency">
+                                        <option value="daily">Daily</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly" selected>Monthly</option>
+                                        <option value="yearly">Yearly</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">End Date (Optional)</label>
+                                    <input type="date" class="form-control" name="recurring_end_date">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <button type="reset" class="btn btn-outline-secondary btn-lg me-2">
+                            <i class="fas fa-redo me-1"></i> Clear
+                        </button>
+                        <button type="submit" class="btn btn-danger btn-lg px-5">
+                            <i class="fas fa-plus-circle me-2"></i> Add Expense
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Recent Expenses & Tips -->
+            <div class="card-footer bg-light">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="mb-3">
+                            <i class="fas fa-history text-info me-2"></i>
+                            Recent Expenses
+                        </h6>
+                        {% if recent_expenses %}
+                            <div class="list-group list-group-flush small">
+                                {% for expense in recent_expenses|slice:":3" %}
+                                <div class="list-group-item px-0 border-0">
+                                    <div class="d-flex justify-content-between">
+                                        <span>{{ expense.category|title }}</span>
+                                        <span class="text-danger">₹{{ expense.amount }}</span>
+                                    </div>
+                                    <small class="text-muted">{{ expense.date|date:"d M Y" }}</small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted small mb-0">No recent expenses</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="mb-3">
+                            <i class="fas fa-chart-line text-warning me-2"></i>
+                            This Month's Spending
+                        </h6>
+                        <div class="small">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Food & Dining:</span>
+                                <span class="text-danger">₹{{ category_totals.food|default:"0" }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Transportation:</span>
+                                <span class="text-danger">₹{{ category_totals.transport|default:"0" }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Entertainment:</span>
+                                <span class="text-danger">₹{{ category_totals.entertainment|default:"0" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> {% endcomment %}
+
+
+<div class="container mt-5 col-md-6">
+
+    <div class="card shadow p-4">
+        <h3 class="text-center mb-3">Add Income</h3>
+
+        {% for msg in messages %}
+            <div class="alert alert-success">{{ msg }}</div>
+        {% endfor %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label>Amount</label>
+                <input type="number" step="0.01" name="amount" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Date</label>
+                <input type="date" name="date" class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Category</label>
+                <input type="text" name="category" class="form-control" placeholder="Salary, Gift, Bonus..." required>
+            </div>
+
+            <div class="mb-3">
+                <label>Note (optional)</label>
+                <textarea name="note" class="form-control"></textarea>
+            </div>
+
+            <button class="btn btn-primary w-100">Add Income</button>
+        </form>
+    </div>
+
+</div>
+
+
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Form validation
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+    })()
+
+    // Format currency input
+    function formatCurrencyInput(input) {
+        let value = input.value;
+        // Remove existing commas
+        value = value.replace(/,/g, '');
+        // Format with commas
+        if (value) {
+            input.value = new Intl.NumberFormat('en-IN').format(value);
+        }
+    }
+
+    // Set today's date as default
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateField = document.getElementById('date');
+        if (dateField && !dateField.value) {
+            const today = new Date().toISOString().split('T')[0];
+            dateField.value = today;
+        }
+
+        // Auto-focus on amount field
+        document.getElementById('amount').focus();
+    });
+
+    // Quick category buttons
+    document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.getElementById('category').value = this.dataset.category;
+        });
+    });
+
+    // Quick amount buttons
+    document.querySelectorAll('.amount-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.getElementById('amount').value = this.dataset.amount;
+        });
+    });
+
+    // Add recurring expense toggle
+    document.getElementById('recurringToggle').addEventListener('change', function() {
+        const recurringFields = document.getElementById('recurringFields');
+        if (this.checked) {
+            recurringFields.style.display = 'block';
+        } else {
+            recurringFields.style.display = 'none';
+        }
+    });
+
+    // Budget warning for categories
+    const categorySelect = document.getElementById('category');
+    const budgetLimits = {{ budget_limits|safe|default:"{}" }};
+    
+    categorySelect.addEventListener('change', function() {
+        const selectedCategory = this.value;
+        const budgetLimit = budgetLimits[selectedCategory];
+        
+        if (budgetLimit) {
+            // Show budget warning if exists
+            console.log(`Budget limit for ${selectedCategory}: ₹${budgetLimit}`);
+        }
+    });
+</script>
+{% endblock %}

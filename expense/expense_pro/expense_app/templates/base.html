@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Expense Tracker{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2E86AB;
+            --secondary: #A23B72;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 56px);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 56px;
+        }
+        
+        .sidebar-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            color: var(--dark);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+        
+        .sidebar-item:hover {
+            background-color: rgba(46, 134, 171, 0.1);
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+        
+        .sidebar-item.active {
+            background-color: rgba(46, 134, 171, 0.15);
+            color: var(--primary);
+            border-left-color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .sidebar-icon {
+            width: 24px;
+            margin-right: 12px;
+            text-align: center;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card {
+            border-left: 5px solid;
+        }
+        
+        .income-card {
+            border-left-color: var(--success);
+        }
+        
+        .expense-card {
+            border-left-color: var(--danger);
+        }
+        
+        .balance-card {
+            border-left-color: var(--primary);
+        }
+        
+        .quick-action {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid #eee;
+            color: var(--dark);
+            text-decoration: none;
+            display: block;
+        }
+        
+        .quick-action:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.05);
+        }
+        
+        .quick-action-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .transaction-item {
+            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+            transition: background 0.3s;
+        }
+        
+        .transaction-item:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .badge-category {
+            font-size: 0.8em;
+            padding: 4px 8px;
+            border-radius: 20px;
+        }
+        
+        .progress-thin {
+            height: 6px;
+        }
+        
+        .budget-warning {
+            background-color: #fff3cd;
+            border-left: 4px solid var(--warning);
+        }
+        
+        .welcome-section {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .alert-card {
+            border-radius: 10px;
+            border-left: 5px solid;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .page-title {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .btn-primary-custom {
+            background: var(--primary);
+            border: none;
+            padding: 10px 25px;
+        }
+        
+        .btn-primary-custom:hover {
+            background: #257194;
+        }
+        
+        .content-wrapper {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(46, 134, 171, 0.05);
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        /* Breadcrumb */
+        .breadcrumb {
+            background: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+        
+        .breadcrumb-item a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+        
+        .breadcrumb-item.active {
+            color: var(--secondary);
+        }
+        
+        /* Loading animation */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: static;
+                min-height: auto;
+                margin-bottom: 20px;
+            }
+            
+            .welcome-section h2 {
+                font-size: 1.5rem;
+            }
+            
+            .quick-action {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background-color: var(--primary);">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'dashboard' %}">
+                <i class="fas fa-money-bill-wave me-2"></i>
+                <strong>Expense Tracker</strong>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="d-flex ms-auto align-items-center">
+                    <!-- Notifications -->
+                    <div class="dropdown me-3">
+                        <button class="btn btn-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-bell"></i>
+                            {% if notifications_count and notifications_count > 0 %}
+                            <span class="badge bg-danger">{{ notifications_count }}</span>
+                            {% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <h6 class="dropdown-header">Notifications</h6>
+                            {% if notifications %}
+                                {% for notification in notifications|slice:":3" %}
+                                <a class="dropdown-item" href="{{ notification.link }}">
+                                    <i class="{{ notification.icon }} me-2"></i>
+                                    {{ notification.message }}
+                                </a>
+                                {% endfor %}
+                            {% else %}
+                                <a class="dropdown-item disabled" href="#">No new notifications</a>
+                            {% endif %}
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item text-center" href="#">View All</a>
+                        </div>
+                    </div>
+                    
+                    <!-- User Profile -->
+                    <div class="dropdown">
+                        <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-2"></i>
+                            {% if user.username %}
+                                {{ user.username }}
+                            {% else %}
+                                {{ user.email|truncatechars:20 }}
+                            {% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end">
+                            <h6 class="dropdown-header">Account</h6>
+                            <a class="dropdown-item" href="{% url 'profile' %}">
+                                <i class="fas fa-user me-2"></i>Profile
+                            </a>
+                            <a class="dropdown-item" href="#">
+                                <i class="fas fa-cog me-2"></i>Settings
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{% url 'logout' %}">
+                                <i class="fas fa-sign-out-alt me-2"></i>Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 col-lg-2 p-0">
+                <div class="sidebar">
+                    <div class="p-3">
+                        <h6 class="text-muted mb-3">MAIN NAVIGATION</h6>
+                        <a href="{% url 'dashboard' %}" class="sidebar-item {% if request.path == '/dashboard/' %}active{% endif %}">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-tachometer-alt"></i>
+                            </div>
+                            Dashboard
+                        </a>
+                        <a href="{% url 'add_income' %}" class="sidebar-item {% if 'income' in request.path %}active{% endif %}">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            Income
+                        </a>
+                        <a href="#" class="sidebar-item {% if 'expense' in request.path %}active{% endif %}">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            Expenses
+                        </a>
+                        <a href="#" class="sidebar-item {% if 'budget' in request.path %}active{% endif %}">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-chart-pie"></i>
+                            </div>
+                            Budget
+                        </a>
+                        <a href="#" class="sidebar-item {% if 'reports' in request.path %}active{% endif %}">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            Reports
+                        </a>
+                        
+                        <h6 class="text-muted mt-4 mb-3">CATEGORIES</h6>
+                        <a href="#" class="sidebar-item {% if 'food' in request.path %}active{% endif %}">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                            Food & Dining
+                        </a>
+                        <a href="#" class="sidebar-item {% if 'transport' in request.path %}active{% endif %}">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-car"></i>
+                            </div>
+                            Transportation
+                        </a>
+                        <a href="#" class="sidebar-item {% if 'housing' in request.path %}active{% endif %}">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            Housing
+                        </a>
+                        <a href="#" class="sidebar-item {% if 'entertainment' in request.path %}active{% endif %}">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-gamepad"></i>
+                            </div>
+                            Entertainment
+                        </a>
+                        <a href="#" class="sidebar-item {% if 'healthcare' in request.path %}active{% endif %}">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-briefcase-medical"></i>
+                            </div>
+                            Healthcare
+                        </a>
+                        
+                        <h6 class="text-muted mt-4 mb-3">QUICK LINKS</h6>
+                        <a href="{% url 'add_income' %}" class="sidebar-item">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-plus-circle text-success"></i>
+                            </div>
+                            Add Quick Income
+                        </a>
+                        <a href="#" class="sidebar-item">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-minus-circle text-danger"></i>
+                            </div>
+                            Add Quick Expense
+                        </a>
+                        <a href="#" class="sidebar-item">
+                            <div class="sidebar-icon">
+                                <i class="fas fa-file-pdf text-warning"></i>
+                            </div>
+                            Export Report
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-md-10 col-lg-10 p-4">
+                <!-- Breadcrumb -->
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}"><i class="fas fa-home"></i></a></li>
+                        {% block breadcrumb %}
+                        <li class="breadcrumb-item active">Dashboard</li>
+                        {% endblock %}
+                    </ol>
+                </nav>
+
+                <!-- Messages/Alerts -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {% if message.tags == 'success' %}
+                                <i class="fas fa-check-circle me-2"></i>
+                            {% elif message.tags == 'error' %}
+                                <i class="fas fa-exclamation-circle me-2"></i>
+                            {% elif message.tags == 'warning' %}
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                            {% elif message.tags == 'info' %}
+                                <i class="fas fa-info-circle me-2"></i>
+                            {% endif %}
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Page Content -->
+                {% block content %}
+                <!-- Main content will be injected here -->
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="container-fluid">
+        <div class="footer">
+            <p class="mb-2">
+                <i class="fas fa-money-bill-wave text-primary me-1"></i>
+                Expense Tracker & Budget Planner &copy; {% now "Y" %}
+            </p>
+            <p class="small text-muted mb-0">
+                <i class="fas fa-heart text-danger"></i> 
+                Made with passion | 
+                <i class="fas fa-shield-alt text-success"></i> 
+                Your data is secure
+            </p>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- jQuery (optional) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <script>
+        // Sidebar active state
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set active sidebar item based on current URL
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href') === currentPath) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Update current month in welcome section if exists
+            const months = ["January", "February", "March", "April", "May", "June",
+                           "July", "August", "September", "October", "November", "December"];
+            const now = new Date();
+            const currentMonth = months[now.getMonth()];
+            
+            // Update all elements with data-current-month attribute
+            document.querySelectorAll('[data-update-month]').forEach(el => {
+                el.textContent = currentMonth + ' ' + now.getFullYear();
+            });
+        });
+
+        // Quick action hover effect
+        document.querySelectorAll('.quick-action').forEach(action => {
+            action.addEventListener('mouseenter', function() {
+                const icon = this.querySelector('.quick-action-icon i');
+                if(icon) {
+                    icon.style.transform = 'scale(1.2)';
+                    icon.style.transition = 'transform 0.3s';
+                }
+            });
+            
+            action.addEventListener('mouseleave', function() {
+                const icon = this.querySelector('.quick-action-icon i');
+                if(icon) {
+                    icon.style.transform = 'scale(1)';
+                }
+            });
+        });
+
+        // Auto-dismiss alerts after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // Form submission loading animation
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function() {
+                const submitBtn = this.querySelector('button[type="submit"]');
+                if(submitBtn) {
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+                    submitBtn.disabled = true;
+                }
+            });
+        });
+
+        // Update notification count badge
+        function updateNotificationCount() {
+            fetch('/api/notifications/unread-count/')
+                .then(response => response.json())
+                .then(data => {
+                    const badge = document.querySelector('.notification-badge');
+                    if(badge && data.count > 0) {
+                        badge.textContent = data.count;
+                        badge.style.display = 'inline-block';
+                    }
+                })
+                .catch(error => console.error('Error fetching notifications:', error));
+        }
+
+        // Update every 60 seconds
+        setInterval(updateNotificationCount, 60000);
+
+        // Mobile sidebar toggle
+        document.querySelector('.navbar-toggler').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('show');
+        });
+
+        // Format currency display
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        // Make formatCurrency available globally
+        window.formatCurrency = formatCurrency;
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

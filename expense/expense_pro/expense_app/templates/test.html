@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tripura Sundari Team - Kai Kottikali</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit:ital@0;1&family=Noto+Sans+Devanagari:wght@400;700&family=Playfair+Display:wght@700;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a0b0b 0%, #2d0f1a 100%);
+            color: #f5e6ca;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-bottom: 2px solid #b8860b;
+        }
+
+        .header h1 {
+            font-family: 'Tiro Devanagari Sanskrit', serif;
+            font-size: 2.8rem;
+            color: #ffd700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #e0b354;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .poster-container {
+            background: linear-gradient(to bottom, #5c0a0a 0%, #8b0000 30%, #3a0a0a 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.7);
+            position: relative;
+            border: 8px solid #8b4513;
+            margin-bottom: 40px;
+        }
+
+        /* Traditional Kerala Border */
+        .kerala-border {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .border-top, .border-bottom, .border-left, .border-right {
+            position: absolute;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 15px,
+                #ffd700 15px,
+                #ffd700 20px
+            );
+        }
+
+        .border-top, .border-bottom {
+            height: 8px;
+            width: 100%;
+            left: 0;
+        }
+
+        .border-top { top: 0; }
+        .border-bottom { bottom: 0; }
+
+        .border-left, .border-right {
+            width: 8px;
+            height: 100%;
+            top: 0;
+            background: repeating-linear-gradient(
+                180deg,
+                transparent,
+                transparent 15px,
+                #ffd700 15px,
+                #ffd700 20px
+            );
+        }
+
+        .border-left { left: 0; }
+        .border-right { right: 0; }
+
+        /* Poster Content */
+        .poster-content {
+            padding: 40px 30px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .devi-section {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .devi-image-container {
+            display: inline-block;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .devi-image {
+            width: 280px;
+            height: 400px;
+            background: linear-gradient(135deg, #ff7e5f 0%, #cc3300 100%);
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border: 4px solid #ffd700;
+            overflow: hidden;
+        }
+
+        .devi-image::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50,5 L60,40 L95,40 L65,60 L75,95 L50,75 L25,95 L35,60 L5,40 L40,40 Z" fill="%23FFD700" opacity="0.3"/></svg>') center/cover no-repeat;
+        }
+
+        .devi-glow {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: radial-gradient(circle, rgba(255,215,0,0.4) 0%, rgba(255,215,0,0) 70%);
+            border-radius: 15px;
+            z-index: -1;
+        }
+
+        .devi-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: #ffd700;
+            margin-top: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            letter-spacing: 1px;
+        }
+
+        .event-title {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            color: #ffd700;
+            margin-bottom: 5px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+            letter-spacing: 2px;
+        }
+
+        .sub-title {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            font-size: 2.8rem;
+            color: #ffffff;
+            margin-top: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            position: relative;
+            display: inline-block;
+        }
+
+        .sub-title::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 10%;
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #ffd700, transparent);
+        }
+
+        .dancers-section {
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .dancers-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .dancer {
+            width: 100px;
+            height: 180px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .dancer-body {
+            width: 40px;
+            height: 120px;
+            background: linear-gradient(to bottom, #ffffff 0%, #f0f0f0 100%);
+            border-radius: 20px 20px 0 0;
+            position: relative;
+        }
+
+        .dancer-head {
+            width: 30px;
+            height: 30px;
+            background: #f5d5b0;
+            border-radius: 50%;
+            margin-bottom: 5px;
+        }
+
+        .dancer-arm-left, .dancer-arm-right {
+            position: absolute;
+            background: #ffffff;
+            border-radius: 10px;
+        }
+
+        .dancer-arm-left {
+            width: 40px;
+            height: 15px;
+            top: 40px;
+            left: -35px;
+            transform: rotate(30deg);
+        }
+
+        .dancer-arm-right {
+            width: 40px;
+            height: 15px;
+            top: 40px;
+            right: -35px;
+            transform: rotate(-30deg);
+        }
+
+        .dancer-clap {
+            position: absolute;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #ffd700;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ffd700;
+            z-index: 2;
+        }
+
+        .dancer-leg {
+            width: 15px;
+            height: 60px;
+            background: #ffffff;
+            position: absolute;
+            bottom: 0;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .dancer-leg-left {
+            left: 10px;
+            transform: rotate(10deg);
+        }
+
+        .dancer-leg-right {
+            right: 10px;
+            transform: rotate(-10deg);
+        }
+
+        .dancer:nth-child(even) .dancer-body {
+            background: linear-gradient(to bottom, #ff9999 0%, #cc6666 100%);
+        }
+
+        .dancer:nth-child(even) .dancer-arm-left,
+        .dancer:nth-child(even) .dancer-arm-right,
+        .dancer:nth-child(even) .dancer-leg {
+            background: #ff9999;
+        }
+
+        .dance-title {
+            text-align: center;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            font-size: 1.8rem;
+            color: #ffd700;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .event-details {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 40px;
+            border: 2px solid #b8860b;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .detail-icon {
+            width: 50px;
+            height: 50px;
+            background: #b8860b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #2d0f1a;
+            flex-shrink: 0;
+        }
+
+        .detail-text h3 {
+            color: #ffd700;
+            margin-bottom: 5px;
+            font-size: 1.3rem;
+        }
+
+        .detail-text p {
+            color: #f5e6ca;
+            font-size: 1.1rem;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #b8860b;
+            width: 100%;
+            color: #e0b354;
+            font-size: 1rem;
+        }
+
+        .mantra {
+            font-family: 'Tiro Devanagari Sanskrit', serif;
+            font-size: 1.4rem;
+            color: #ffd700;
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border-left: 4px solid #b8860b;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-title {
+                font-size: 2.5rem;
+            }
+            
+            .sub-title {
+                font-size: 2rem;
+            }
+            
+            .devi-image {
+                width: 200px;
+                height: 300px;
+            }
+            
+            .dancer {
+                width: 80px;
+                height: 150px;
+            }
+            
+            .dancer-body {
+                width: 30px;
+                height: 100px;
+            }
+            
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .sub-title {
+                font-size: 1.5rem;
+            }
+            
+            .dancers-container {
+                gap: 15px;
+            }
+            
+            .dancer {
+                width: 60px;
+                height: 120px;
+            }
+            
+            .dancer-body {
+                width: 25px;
+                height: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>श्री त्रिपुर सुन्दरी टीम</h1>
+            <p>A Divine Presentation of Kai Kottikali - The Sacred Clap Dance of Kerala</p>
+        </div>
+
+        <div class="mantra">
+            ॐ ऐं ह्रीं श्रीं त्रिपुरसुन्दर्यै नमः
+        </div>
+
+        <div class="poster-container">
+            <!-- Traditional Kerala Border -->
+            <div class="kerala-border">
+                <div class="border-top"></div>
+                <div class="border-bottom"></div>
+                <div class="border-left"></div>
+                <div class="border-right"></div>
+            </div>
+
+            <div class="poster-content">
+                <!-- Devi Tripura Sundari Section -->
+                <div class="devi-section">
+                    <div class="devi-image-container">
+                        <div class="devi-glow"></div>
+                        <div class="devi-image"></div>
+                    </div>
+                    <div class="devi-title">श्री त्रिपुर सुन्दरी</div>
+                </div>
+
+                <!-- Event Title -->
+                <div class="event-title">
+                    <div class="main-title">TRIPURA SUNDARI TEAM</div>
+                    <div class="sub-title">കൈ കൊട്ടികളി</div>
+                    <div class="dance-title">KAI KOTTIKALI</div>
+                </div>
+
+                <!-- Dancers Section -->
+                <div class="dancers-section">
+                    <div class="dancers-container">
+                        <div class="dancer">
+                            <div class="dancer-head"></div>
+                            <div class="dancer-body">
+                                <div class="dancer-arm-left"></div>
+                                <div class="dancer-arm-right"></div>
+                                <div class="dancer-clap"></div>
+                                <div class="dancer-leg dancer-leg-left"></div>
+                                <div class="dancer-leg dancer-leg-right"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="dancer">
+                            <div class="dancer-head"></div>
+                            <div class="dancer-body">
+                                <div class="dancer-arm-left"></div>
+                                <div class="dancer-arm-right"></div>
+                                <div class="dancer-clap"></div>
+                                <div class="dancer-leg dancer-leg-left"></div>
+                                <div class="dancer-leg dancer-leg-right"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="dancer">
+                            <div class="dancer-head"></div>
+                            <div class="dancer-body">
+                                <div class="dancer-arm-left"></div>
+                                <div class="dancer-arm-right"></div>
+                                <div class="dancer-clap"></div>
+                                <div class="dancer-leg dancer-leg-left"></div>
+                                <div class="dancer-leg dancer-leg-right"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="dancer">
+                            <div class="dancer-head"></div>
+                            <div class="dancer-body">
+                                <div class="dancer-arm-left"></div>
+                                <div class="dancer-arm-right"></div>
+                                <div class="dancer-clap"></div>
+                                <div class="dancer-leg dancer-leg-left"></div>
+                                <div class="dancer-leg dancer-leg-right"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="dancer">
+                            <div class="dancer-head"></div>
+                            <div class="dancer-body">
+                                <div class="dancer-arm-left"></div>
+                                <div class="dancer-arm-right"></div>
+                                <div class="dancer-clap"></div>
+                                <div class="dancer-leg dancer-leg-left"></div>
+                                <div class="dancer-leg dancer-leg-right"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Event Details -->
+                <div class="event-details">
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <div class="detail-icon">📅</div>
+                            <div class="detail-text">
+                                <h3>Date & Day</h3>
+                                <p>15th December 2023, Friday</p>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">⏰</div>
+                            <div class="detail-text">
+                                <h3>Time</h3>
+                                <p>6:30 PM onwards</p>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">🏛️</div>
+                            <div class="detail-text">
+                                <h3>Venue</h3>
+                                <p>Sri Rajarajeshwari Temple Hall, Thiruvananthapuram</p>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <div class="detail-icon">📞</div>
+                            <div class="detail-text">
+                                <h3>Contact</h3>
+                                <p>+91 98765 43210 | tripsundariteam@gmail.com</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Presented with devotion by the Tripura Sundari Team</p>
+            <p>All are welcome to witness this divine performance</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">ॐ शांति शांति शांति</p>
+        </div>
+    </div>
+
+    <script>
+        // Add subtle animation to dancers
+        document.addEventListener('DOMContentLoaded', function() {
+            const dancers = document.querySelectorAll('.dancer');
+            const deviGlow = document.querySelector('.devi-glow');
+            
+            // Animate dancers with slight delay between each
+            dancers.forEach((dancer, index) => {
+                setTimeout(() => {
+                    dancer.style.transform = `translateY(${Math.sin(Date.now()/1000 + index)*5}px)`;
+                }, index * 100);
+            });
+            
+            // Animate devi glow
+            function animateGlow() {
+                const scale = 1 + 0.1 * Math.sin(Date.now() / 2000);
+                deviGlow.style.transform = `scale(${scale})`;
+                requestAnimationFrame(animateGlow);
+            }
+            
+            animateGlow();
+            
+            // Animate dancers continuously
+            function animateDancers() {
+                dancers.forEach((dancer, index) => {
+                    const offset = Date.now() / 1000 + index;
+                    const bounce = Math.sin(offset) * 5;
+                    const clapScale = 1 + 0.2 * Math.abs(Math.sin(offset * 3));
+                    
+                    dancer.style.transform = `translateY(${bounce}px)`;
+                    
+                    const clap = dancer.querySelector('.dancer-clap');
+                    if (clap) {
+                        clap.style.transform = `translateX(-50%) scale(${clapScale})`;
+                    }
+                });
+                
+                requestAnimationFrame(animateDancers);
+            }
+            
+            animateDancers();
+        });
+    </script>
+</body>
+</html>

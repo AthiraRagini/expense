@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+
+    <h2 class="mb-4">Reports & Analysis</h2>
+
+    <!-- Expense by Category -->
+    <div class="card mb-2">
+        <div class="card-header">Expense by Category (Pie Chart)</div>
+        <div class="card-body">
+            <canvas id="expensePieChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Monthly Income vs Expense -->
+    <div class="card mb-4">
+        <div class="card-header">Monthly Income vs Expense (Bar Chart)</div>
+        <div class="card-body">
+            <canvas id="barChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // -------------------------
+    // Pie Chart
+    // -------------------------
+    const ctx1 = document.getElementById('expensePieChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'pie',
+        data: {
+            labels: {{ categories|safe }},
+            datasets: [{
+                data: {{ expense_values|safe }},
+            }]
+        }
+    });
+
+    // -------------------------
+    // Bar Chart (Income vs Expense)
+    // -------------------------
+    const ctx2 = document.getElementById('barChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'bar',
+        data: {
+            labels: {{ months|safe }},
+            datasets: [
+                {
+                    label: 'Income',
+                    data: {{ monthly_income|safe }},
+                },
+                {
+                    label: 'Expense',
+                    data: {{ monthly_expense|safe }},
+                }
+            ]
+        }
+    });
+</script>
+
+{% endblock %}

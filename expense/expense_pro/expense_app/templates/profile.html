@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <h1 class="profile-title">
+            <i class="fas fa-user-circle profile-icon"></i>
+            {{ user.username }}'s Profile
+        </h1>
+        <div class="profile-status">
+            <span class="status-indicator active"></span>
+            <span class="status-text">Active</span>
+        </div>
+    </div>
+
+    <div class="profile-content">
+        <div class="profile-image-section">
+            <div class="image-wrapper">
+                <img src="{{ profile.image.url }}" alt="Profile Image" class="profile-image">
+                <div class="image-overlay">
+                    <a href="{% url 'edit_profile' %}" class="change-photo-btn">
+                        <i class="fas fa-camera"></i>
+                    </a>
+                </div>
+            </div>
+            <h3 class="user-name">{{ user.get_full_name|default:user.username }}</h3>
+            <p class="user-title">Member since {{ user.date_joined|date:"F Y" }}</p>
+        </div>
+
+        <div class="profile-info-section">
+            <div class="info-card">
+                <div class="info-header">
+                    <i class="fas fa-id-card info-icon"></i>
+                    <h3>Personal Information</h3>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-envelope"></i>
+                            Email Address
+                        </div>
+                        <div class="info-value">{{ user.email }}</div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-phone"></i>
+                            Phone Number
+                        </div>
+                        <div class="info-value {% if not profile.phone %}text-muted{% endif %}">
+                            {{ profile.phone|default:"Not provided" }}
+                        </div>
+                    </div>
+                    
+                    <div class="info-item">
+                        <div class="info-label">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Location
+                        </div>
+                        <div class="info-value {% if not profile.location %}text-muted{% endif %}">
+                            {{ profile.location|default:"Not provided" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="{% url 'edit_profile' %}" class="btn-primary">
+                    <i class="fas fa-edit"></i>
+                    Edit Profile
+                </a>
+                <a href="#" class="btn-secondary">
+                    <i class="fas fa-cog"></i>
+                    Account Settings
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary-color: #4a90e2;
+        --secondary-color: #6c757d;
+        --success-color: #28a745;
+        --light-bg: #f8f9fa;
+        --card-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        --border-radius: 12px;
+    }
+
+    .profile-container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .profile-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid var(--light-bg);
+    }
+
+    .profile-title {
+        font-size: 2rem;
+        color: #333;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+    }
+
+    .profile-icon {
+        color: var(--primary-color);
+        font-size: 2.2rem;
+    }
+
+    .profile-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .status-indicator {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: var(--success-color);
+    }
+
+    .status-indicator.active {
+        background-color: var(--success-color);
+        animation: pulse 2s infinite;
+    }
+
+    .status-text {
+        color: var(--secondary-color);
+        font-size: 0.9rem;
+    }
+
+    .profile-content {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 40px;
+    }
+
+    .profile-image-section {
+        text-align: center;
+    }
+
+    .image-wrapper {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        margin: 0 auto 25px;
+        border-radius: 50%;
+        overflow: hidden;
+        box-shadow: var(--card-shadow);
+    }
+
+    .profile-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .image-wrapper:hover .profile-image {
+        transform: scale(1.05);
+    }
+
+    .image-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0,0,0,0.5));
+        padding: 20px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .image-wrapper:hover .image-overlay {
+        opacity: 1;
+    }
+
+    .change-photo-btn {
+        color: white;
+        background: rgba(255,255,255,0.2);
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        text-decoration: none;
+        margin: 0 auto;
+        backdrop-filter: blur(4px);
+    }
+
+    .user-name {
+        font-size: 1.5rem;
+        color: #333;
+        margin: 0 0 8px 0;
+    }
+
+    .user-title {
+        color: var(--secondary-color);
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    .profile-info-section {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .info-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 30px;
+        box-shadow: var(--card-shadow);
+    }
+
+    .info-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--light-bg);
+    }
+
+    .info-icon {
+        color: var(--primary-color);
+        font-size: 1.5rem;
+    }
+
+    .info-header h3 {
+        margin: 0;
+        color: #333;
+        font-size: 1.3rem;
+    }
+
+    .info-grid {
+        display: grid;
+        gap: 25px;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--light-bg);
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #666;
+        font-size: 0.95rem;
+        min-width: 140px;
+    }
+
+    .info-value {
+        font-weight: 500;
+        color: #333;
+        text-align: right;
+        flex: 1;
+        padding-left: 20px;
+    }
+
+    .text-muted {
+        color: var(--secondary-color) !important;
+        font-style: italic;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+    }
+
+    .btn-primary, .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 12px 24px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #3a7bc8;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+    }
+
+    .btn-secondary {
+        background: var(--light-bg);
+        color: #666;
+    }
+
+    .btn-secondary:hover {
+        background: #e9ecef;
+        transform: translateY(-2px);
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4);
+        }
+        70% {
+            box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .profile-content {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        
+        .profile-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        
+        .profile-title {
+            font-size: 1.7rem;
+        }
+        
+        .image-wrapper {
+            width: 180px;
+            height: 180px;
+        }
+        
+        .info-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        .info-value {
+            text-align: left;
+            padding-left: 0;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+{% endblock %}
+
+{% comment %} {% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div style="max-width:600px;margin:50px auto;padding:20px;border:1px solid #ddd;border-radius:10px;">
+    <h2>{{ user.username }}'s Profile</h2>
+    <img src="{{ profile.image.url }}" alt="Profile Image" width="150" style="border-radius:50%;">
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    <p><strong>Phone:</strong> {{ profile.phone|default:"Not provided" }}</p>
+    <p><strong>Location:</strong> {{ profile.location|default:"Not provided" }}</p>
+
+    <a href="{% url 'edit_profile' %}" style="display:inline-block;margin-top:15px;padding:10px 20px;background:#4a90e2;color:white;text-decoration:none;border-radius:5px;">
+        Edit Profile
+    </a>
+</div>
+{% endblock %} {% endcomment %}
